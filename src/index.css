@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-canvas: 250 248 244;
+  --color-surface: 255 255 255;
+  --color-surface-subtle: 243 239 231;
+  --color-ink: 28 32 38;
+  --color-ink-muted: 90 98 112;
+  --color-border: 226 220 209;
+  --color-accent: 45 71 128;
+  --color-accent-foreground: 255 255 255;
+  --color-seal: 184 62 46;
+  --color-seal-foreground: 255 255 255;
+  --color-success: 24 121 78;
+  --color-warning: 166 99 10;
+  --color-danger: 185 45 45;
+  color-scheme: light;
+}
+
+.dark {
+  --color-canvas: 16 19 24;
+  --color-surface: 24 28 35;
+  --color-surface-subtle: 33 39 49;
+  --color-ink: 235 238 242;
+  --color-ink-muted: 156 165 178;
+  --color-border: 46 54 66;
+  --color-accent: 134 162 224;
+  --color-accent-foreground: 16 19 24;
+  --color-seal: 231 122 107;
+  --color-seal-foreground: 16 19 24;
+  --color-success: 74 186 131;
+  --color-warning: 230 168 62;
+  --color-danger: 239 112 112;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family:
+      Inter,
+      'Noto Sans JP',
+      'Hiragino Kaku Gothic ProN',
+      'Hiragino Sans',
+      'Yu Gothic UI',
+      'Yu Gothic',
+      Meiryo,
+      system-ui,
+      -apple-system,
+      sans-serif;
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+}
+
+.font-jp {
+  font-family:
+    'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
+  line-height: 1.6;
+}
+
+/* Subtle Japanese paper lattice background accent used sparingly on header/hero cards */
+.washi-grid {
+  background-image: radial-gradient(rgb(var(--color-border) / 0.65) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

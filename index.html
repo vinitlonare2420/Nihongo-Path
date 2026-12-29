@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Nihongo Path — a local-first Japanese vocabulary study application for JLPT N5 and N4 learners."
+    />
+    <title>Nihongo Path — JLPT N5 &amp; N4 Vocabulary</title>
+    <script>
+      (function () {
+        try {
+          var raw = window.localStorage.getItem('nihongo-path.preferences.v1');
+          var theme = raw ? JSON.parse(raw).theme : 'system';
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (theme === 'dark' || (theme !== 'light' && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (_err) {
+          // Ignore storage read issues; React context handles fallback.
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-canvas text-ink antialiased selection:bg-accent/20 selection:text-ink">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

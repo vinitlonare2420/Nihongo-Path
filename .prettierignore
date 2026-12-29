@@ -1,0 +1,11 @@
+dist
+node_modules
+coverage
+package-lock.json
+.agents
+docs
+data
+antigravity-prompts
+MANIFEST.md
+README.md
+PROGRESS.md

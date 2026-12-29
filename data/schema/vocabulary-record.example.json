@@ -1,0 +1,62 @@
+{
+  "lexeme": {
+    "id": "example-tab eru",
+    "recommendedLevel": "N5",
+    "topicIds": [
+      "daily-life"
+    ],
+    "status": "unverified"
+  },
+  "forms": [
+    {
+      "id": "form-example-1",
+      "text": "食べる",
+      "script": "mixed",
+      "isPrimary": true
+    }
+  ],
+  "readings": [
+    {
+      "id": "reading-example-1",
+      "text": "たべる",
+      "readingType": "kana",
+      "sourceIds": [
+        "source-placeholder"
+      ]
+    }
+  ],
+  "senses": [
+    {
+      "id": "sense-example-1",
+      "glosses": [
+        "to eat"
+      ],
+      "partOfSpeech": [
+        "verb"
+      ],
+      "sourceIds": [
+        "source-placeholder"
+      ]
+    }
+  ],
+  "levelAssignments": [
+    {
+      "id": "assignment-example-1",
+      "level": "N5",
+      "sourceId": "source-placeholder",
+      "confidence": "low"
+    }
+  ],
+  "textbookMappings": [],
+  "examples": [],
+  "sources": [
+    {
+      "id": "source-placeholder",
+      "name": "REPLACE WITH VERIFIED SOURCE",
+      "url": "https://example.org",
+      "versionOrAccessDate": "YYYY-MM-DD",
+      "license": "REVIEW REQUIRED",
+      "attributionText": "REPLACE"
+    }
+  ]
+}

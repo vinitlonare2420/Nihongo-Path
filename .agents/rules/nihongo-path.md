@@ -1,0 +1,30 @@
+# Persistent project rules — Nihongo Path
+
+- Build this application in small, reviewable phases.
+- Use React, TypeScript and Vite. Keep strict TypeScript enabled.
+- Use Dexie/IndexedDB for local vocabulary, settings and review history.
+- MVP is local-first. Do not add login, cloud sync, Supabase or paid services unless explicitly requested.
+- Both N5 and N4 must be available in the first usable release.
+- English is the meaning language for MVP.
+- Support both Japanese→English and English→Japanese flashcards.
+- Implement Again, Hard, Good and Easy review ratings.
+- All study progress must persist locally and survive refresh/restart.
+- Make the core app work offline after initial installation/data load.
+- Do not claim JLPT publishes an official exhaustive N5/N4 vocabulary list.
+- Never fabricate vocabulary, kanji readings, meanings, examples, audio, source links, textbook lessons, editions, or licenses.
+- Every vocabulary field must retain source/provenance metadata where applicable.
+- Do not copy proprietary textbook vocabulary tables or example sentences without permission. Store textbook mappings only when verified and legally sourced.
+- Keep dictionary entries, written forms, readings, senses, level assignments, textbook mappings and examples as separate data concepts.
+- Preserve source-specific N5/N4 assignments; do not silently collapse disagreements between lists.
+- Deduplicate carefully: homographs with distinct meanings may be separate senses, not duplicate records.
+- Add validation and tests for imports, duplicate detection, search, scheduling and data migrations.
+- Prefer accessible, responsive UI with keyboard navigation and proper Japanese font fallback.
+- After each phase: run lint, typecheck and tests; report changed files, commands and any remaining issues.
+- Keep project documentation (`PROGRESS.md`, `docs/AGENT_HANDOVER.md`, and affected `docs/`) updated.
+- Maintain accurate progress records in `PROGRESS.md` before starting a new phase, after completing a meaningful feature, after modifying architecture or schemas, when encountering a blocker, before ending a session, and before agent handover.
+- Never fabricate completion status, test results, or build verification; mark items `Completed` only after implementation and verification succeed.
+- Preserve existing architecture and working implementation unless a change is clearly justified and recorded.
+- Discover, read, and apply relevant available skills when applicable; never invent skill names or claim unverified skill usage.
+- Maintain source and licensing attribution for all vocabulary data, examples, audio, and textbook mappings.
+- Do not introduce authentication, cloud backend, or unrelated features into the MVP without explicit approval.
+- Do not fabricate JLPT vocabulary, word counts, official completeness claims, or textbook lesson mappings.
