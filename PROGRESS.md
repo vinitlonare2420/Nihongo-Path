@@ -104,7 +104,7 @@ npm run build
 ### Environment Requirements
 - **Node.js & npm:** Verified present (`node`, `npm`, `npx` detected on `PATH`).
 - **Windows shell / PATH requirement:** Antigravity's `run_command` tool invokes `powershell`, which requires `C:\Windows\System32\WindowsPowerShell\v1.0` and `C:\Windows\System32` on `%PATH%`.
-- **GitHub repository:** `https://github.com/vinitlonare2420/Nihongo-Path.git` (`main` synced at `ed4199e` prior to Phase 4 edits).
+- **GitHub repository:** `https://github.com/vinitlonare2420/Nihongo-Path.git` (`main` synced at `32fa65b` prior to post-audit pagination/accessibility fix).
 
 ---
 
@@ -179,7 +179,13 @@ Await user approval, then implement **Phase 5 — Word detail** (`antigravity-pr
 - **Remaining work:** Proceed to Phase 4 (`antigravity-prompts/04-vocabulary-browser.md`).
 
 ### 2026-12-30 — Phase 4 Vocabulary Browser
-- **Work completed:** Built `queryVocabularyBrowser` (`vocabularyBrowserService.ts`) using Dexie indexes for level/assignments/topic/verified-textbook/learning-status filtering, NFC-normalized search across forms/kanji/readings/English, and pagination; created `VocabularyResultCard.tsx`; wired `VocabularyPage.tsx` with loading, error, empty-dataset, no-results, pagination, and clear-search states; added `tests/fixtures/browserFixtures.ts`, `tests/browser/vocabularyBrowserService.test.ts`, and `tests/browser/VocabularyPage.test.tsx`; added `fake-indexeddb/auto` to `tests/setup.ts`.
+- **Work completed:** Built `queryVocabularyBrowser` (`vocabularyBrowserService.ts`) using Dexie indexes for level/assignments/topic/verified-textbook/learning-status filtering, NFC-normalized search across forms/kanji/readings/English, and pagination; created `VocabularyResultCard.tsx`; wired `VocabularyPage.tsx` with loading, error, empty-dataset, no-results, pagination, and clear-search states; added `tests/fixtures/browserFixtures.ts`, `tests/browser/vocabularyBrowserService.test.ts`, and `tests/browser/VocabularyPage.test.tsx`; added `fake-indexeddb/auto` to `tests/setup.ts`. Pushed as `32fa65b`.
 - **Files changed:** `src/services/vocabularyBrowserService.ts`, `src/components/vocabulary/VocabularyResultCard.tsx`, `src/pages/VocabularyPage.tsx`, `tests/setup.ts`, `tests/VocabularyAndStudy.test.tsx`, `tests/fixtures/browserFixtures.ts`, `tests/browser/vocabularyBrowserService.test.ts`, `tests/browser/VocabularyPage.test.tsx`, `PROGRESS.md`.
 - **Tests performed:** `tsc --noEmit` (pass), `eslint .` (pass), `prettier --check .` (pass), `vitest run` (`11` files, `30/30` tests pass), `vite build` (pass, `dist/` built in 1.86s).
-- **Remaining work:** Await user approval before starting Phase 5 (`antigravity-prompts/05-word-details.md`).
+- **Remaining work:** Proceed to Phase 5 (`antigravity-prompts/05-word-details.md`).
+
+### 2026-12-30 — Complete Mid-Project Audit & Pagination Focus Fix
+- **Work completed:** Audited Git sync (`32fa65b` on `main` and `origin/main`), static security/policy compliance across `src/` and `index.html`, dependencies (`package.json`), and all build/test suites. Caught and fixed a keyboard-focus / unmount race bug where `VocabularyPage.tsx` unmounted `<section aria-label="Vocabulary results">` and `<nav>` during subsequent filter/page transitions (`hasLoadedOnce` now keeps results mounted with `aria-busy={isLoading}`).
+- **Files changed:** `src/pages/VocabularyPage.tsx`, `tests/browser/VocabularyPage.test.tsx`, `PROGRESS.md`.
+- **Tests performed:** `tsc --noEmit` (pass), `eslint .` (pass), `prettier --check .` (pass), `vitest run` (`11` files, `30/30` tests pass), `vite build` (pass, `dist/` built in 1.91s); static regex scan found 0 XSS/eval/external URL/auth/NFKC/fixture-leak issues.
+- **Remaining work:** Commit/push the audit fix, and await user approval before Phase 5 (`antigravity-prompts/05-word-details.md`).

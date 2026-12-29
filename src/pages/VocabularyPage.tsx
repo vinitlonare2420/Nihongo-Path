@@ -53,6 +53,7 @@ export function VocabularyPage({ database, pageSize = DEFAULT_PAGE_SIZE }: Vocab
   const [page, setPage] = useState(1);
   const [reloadToken, setReloadToken] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<VocabularyBrowserQueryResult>({
     datasetHasEntries: false,
@@ -97,6 +98,7 @@ export function VocabularyPage({ database, pageSize = DEFAULT_PAGE_SIZE }: Vocab
       .then((nextResult) => {
         if (active) {
           setResult(nextResult);
+          setHasLoadedOnce(true);
           setIsLoading(false);
         }
       })
@@ -105,6 +107,7 @@ export function VocabularyPage({ database, pageSize = DEFAULT_PAGE_SIZE }: Vocab
           setErrorMessage(
             error instanceof Error ? error.message : 'Unable to read local vocabulary storage.',
           );
+          setHasLoadedOnce(true);
           setIsLoading(false);
         }
       });
@@ -303,7 +306,7 @@ export function VocabularyPage({ database, pageSize = DEFAULT_PAGE_SIZE }: Vocab
         </div>
       </Card>
 
-      {isLoading ? (
+      {isLoading && !hasLoadedOnce ? (
         <div role="status" aria-live="polite" className="space-y-3">
           <p className="text-xs font-medium text-ink-muted">Loading local vocabulary index...</p>
           {[0, 1, 2].map((skeleton) => (
@@ -359,12 +362,17 @@ export function VocabularyPage({ database, pageSize = DEFAULT_PAGE_SIZE }: Vocab
           }
         />
       ) : (
-        <section aria-label="Vocabulary results" className="space-y-4">
+        <section
+          aria-label="Vocabulary results"
+          aria-busy={isLoading}
+          className={`space-y-4 transition-opacity duration-150 ${isLoading ? 'opacity-60' : 'opacity-100'}`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
             <p className="tabular-nums">
               Showing <span className="font-semibold text-ink">{rangeStart}</span>–
               <span className="font-semibold text-ink">{rangeEnd}</span> of{' '}
               <span className="font-semibold text-ink">{result.totalMatched}</span> verified entries
+              {isLoading ? <span className="ml-2 text-accent">Updating...</span> : null}
             </p>
             {result.totalPages > 1 ? (
               <p className="tabular-nums">

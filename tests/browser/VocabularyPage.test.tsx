@@ -53,16 +53,17 @@ describe('VocabularyPage with IndexedDB integration', () => {
 
     const list = await screen.findByRole('list', { name: /vocabulary list/i });
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
-    const paginationNav = screen.getByRole('navigation', { name: /vocabulary pagination/i });
+    const paginationNav = await screen.findByRole('navigation', {
+      name: /vocabulary pagination/i,
+    });
     expect(within(paginationNav).getByText(/page 1 of 2/i)).toBeVisible();
 
     // Paginate to page 2
     await user.click(screen.getByRole('button', { name: /next/i }));
-    expect(
-      await within(screen.getByRole('navigation', { name: /vocabulary pagination/i })).findByText(
-        /page 2 of 2/i,
-      ),
-    ).toBeVisible();
+    const updatedNav = await screen.findByRole('navigation', {
+      name: /vocabulary pagination/i,
+    });
+    expect(await within(updatedNav).findByText(/page 2 of 2/i)).toBeVisible();
     expect(
       within(screen.getByRole('list', { name: /vocabulary list/i })).getAllByRole('listitem'),
     ).toHaveLength(1);
