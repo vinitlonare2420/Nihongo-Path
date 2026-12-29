@@ -46,11 +46,11 @@ describe('VocabularyPage and StudyPage', () => {
     const user = userEvent.setup();
     renderRoute('/study');
 
-    expect(screen.getByText(/no due reviews queued yet/i)).toBeVisible();
+    expect(await screen.findByText(/no due reviews queued yet/i)).toBeVisible();
 
     const modeGroup = screen.getByRole('radiogroup', { name: /study session mode/i });
     await user.click(within(modeGroup).getByRole('radio', { name: 'New words' }));
-    expect(screen.getByText(/no new words ready to study yet/i)).toBeVisible();
+    expect(await screen.findByText(/no new words ready to study yet/i)).toBeVisible();
 
     const directionGroup = screen.getByRole('radiogroup', { name: /flashcard direction/i });
     await user.click(within(directionGroup).getByRole('radio', { name: 'English → Japanese' }));

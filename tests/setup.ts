@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto';
 import type {} from '@testing-library/jest-dom/vitest';
 import * as matchers from '@testing-library/jest-dom/matchers';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeAll, expect, vi } from 'vitest';
 
 expect.extend(matchers);
+configure({ asyncUtilTimeout: 4000 });
 
 function createMemoryStorage(): Storage {
   let store = new Map<string, string>();

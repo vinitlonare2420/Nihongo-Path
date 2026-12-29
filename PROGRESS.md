@@ -16,7 +16,7 @@
 
 - **Project:** Nihongo Path
 - **Purpose:** Comprehensive, local-first Japanese vocabulary learning web application for JLPT N5 and N4 learners, with source provenance and verified textbook mappings (`Genki`, `Minna no Nihongo`).
-- **Current development phase:** Phase 5 — Word detail view and provenance display (`antigravity-prompts/05-word-details.md`) **verified** (`typecheck`, `lint`, `format:check`, `vitest` 36/36, `vite build` all passing); awaiting approval for Phase 6 (`antigravity-prompts/06-flashcards.md`).
+- **Current development phase:** Phase 6 — Flashcard learning session engine (`antigravity-prompts/06-flashcards.md`) completed and verified; awaiting approval for Phase 7 (`antigravity-prompts/07-srs.md`).
 - **Current development agent/tool:** Google Antigravity
 - **Last updated:** 2026-12-30
 
@@ -30,15 +30,15 @@
   - `Phase 3` — Vocabulary import and data-quality pipeline (`antigravity-prompts/03-import-pipeline.md`) *(verified: TypeScript, ESLint, Prettier, 9 Vitest suites / 25 tests, Vite build)*
   - `Phase 4` — Vocabulary browser (`antigravity-prompts/04-vocabulary-browser.md`) *(verified: TypeScript, ESLint, Prettier, 11 Vitest suites / 30 tests, Vite build)*
   - `Phase 5` — Word detail view and provenance display (`antigravity-prompts/05-word-details.md`) *(verified: TypeScript, ESLint, Prettier, 13 Vitest suites / 36 tests, Vite build)*
-- **Current phase:** Ready for `Phase 6 — Flashcard learning session engine` (`antigravity-prompts/06-flashcards.md`), pending user approval.
+  - `Phase 6` — Flashcard learning session engine (`antigravity-prompts/06-flashcards.md`) *(verified: TypeScript, ESLint, Prettier, 15 Vitest suites / 40 tests, Vite build)*
+- **Current phase:** Completed `Phase 6` (`antigravity-prompts/06-flashcards.md`); **awaiting user approval** to begin `Phase 7`.
 - **Pending phases:**
-  - `Phase 6` — Flashcard learning session engine (`antigravity-prompts/06-flashcards.md`)
   - `Phase 7` — Deterministic spaced repetition scheduler (`antigravity-prompts/07-srs.md`)
   - `Phase 8` — Dashboard and adaptive daily study plan (`antigravity-prompts/08-dashboard-plan.md`)
   - `Phase 9` — PWA and offline support (`antigravity-prompts/09-pwa-offline.md`)
   - `Phase 10` — Verified textbook organization and mappings (`antigravity-prompts/10-textbook-mapping.md`)
   - `Phase 11` — Accessibility, responsive QA, data quality, and release audit (`antigravity-prompts/11-release-audit.md`)
-- **Percentage estimate (estimate only, not verified completion):** ~45%–50% of overall MVP scope (Phases 1–5 verified; Phases 6–11 flashcards, SRS engine, daily plan, PWA caching, textbook mappings, and release audit remain).
+- **Percentage estimate (estimate only, not verified completion):** ~55% of overall MVP scope (Phases 1–6 verified; Phases 7–11 SRS engine, daily plan, PWA caching, textbook mappings, and release audit remain).
 
 ---
 
@@ -54,14 +54,14 @@ Allowed statuses: `Not started` | `In progress` | `Completed` | `Blocked`
 | Vocabulary browser | Completed | Indexed Dexie queries (`vocabularyBrowserService.ts`), result cards linking to `/vocabulary/:lexemeId`, N5/N4/All level & source-assignment filtering, NFC search, POS/topic/verified-textbook/status filters, pagination, and loading/error/empty/no-results states verified. |
 | Vocabulary data pipeline | Completed | Phase 3 Zod import schemas, NFC normalization (`unicode.ts`), provenance/license/textbook-policy verification, duplicate/conflict/missing-provenance reporting, empty starter dataset, idempotent versioned imports (`importPipeline.ts`), and 8 new tests verified. |
 | Vocabulary details | Completed | Phase 5 `wordDetailService.ts` + `WordDetailPage.tsx` (`/vocabulary/:lexemeId`) displaying forms, readings, numbered senses, POS, usage notes, licensed examples, verified textbook mappings, source-specific JLPT levels, source/license attribution, dev-only unverified inspection flag, `Add to study` / `Mark known` actions, and 6 new tests verified. |
-| Flashcards | In progress | Phase 1 `StudyPage` UI (`ja-en`/`en-ja`, `due`/`new`, rating controls, structural layout preview) verified; Phase 6 session engine pending. |
+| Flashcards | Completed | Phase 6 `studyScheduler.ts`, `studySessionService.ts`, and `StudyPage.tsx` implementing bidirectional (`ja-en` / `en-ja`) due-review and new-word sessions, furigana preference handling, keyboard shortcuts (`Space`/`Enter`, `1`–`4`), guarded exit confirmation dialog, session summary, local Dexie persistence (`reviewStates` + `reviewLogs`), and structural preview fallback. |
 | Spaced repetition | Not started | Scheduled for Phase 7 (`antigravity-prompts/07-srs.md`). |
 | Progress tracking | In progress | Phase 1 `ProgressPage` UI verified; `getProgressSnapshot` repository verified in Phase 2 tests. Phase 8 UI wiring pending. |
 | Daily study goals | In progress | Preferences UI verified in Phase 1; `settingsRepository` verified in Phase 2 tests. Phase 8 adaptive recalculation pending. |
 | IndexedDB persistence | Completed | Domain types, Zod schemas, Dexie v1→v2 database/migrations, repositories, `createDexieDataPort`, synthetic test fixture, and 3 DB test suites verified (`typecheck`, `lint`, `vitest`, `build`). |
 | PWA/offline support | Not started | Scheduled for Phase 9 (`antigravity-prompts/09-pwa-offline.md`). |
 | Textbook organization | Not started | Browser & detail views show verified Genki / Minna no Nihongo mappings only; full textbook import format and lesson organization UI belong to Phase 10 (`antigravity-prompts/10-textbook-mapping.md`). |
-| Testing and release audit | In progress | Phases 1–5 Vitest + RTL suites verified (`13` test files, `36/36` tests passing); Phase 11 full release audit pending. |
+| Testing and release audit | In progress | Phases 1–6 Vitest + RTL suites verified (`15` test files, `40/40` tests passing); Phase 11 full release audit pending. |
 
 ---
 
@@ -73,6 +73,7 @@ Allowed statuses: `Not started` | `In progress` | `Completed` | `Blocked`
 
 ### Important Architectural Decisions
 - **Local-first MVP:** No authentication, user accounts, cloud sync, Supabase, or backend APIs.
+- **Isolated flashcard scheduler boundary:** `src/services/studyScheduler.ts` keeps deterministic scheduling rules separate from `src/services/studySessionService.ts` and `StudyPage` UI (`StudySchedulerFn` injection supported), ready for Phase 7 SRS expansion.
 - **No fabricated data:** Zero fake vocabulary rows in production UI. `src/data/starterDataset.ts` provides only `STARTER_EMPTY_DATASET` (`0.0.0-empty`), while synthetic fixtures stay strictly in `tests/fixtures/`.
 - **Strict verification gating on Word Detail:** `loadWordDetail` hides `unverified`/`rejected` entries and `needs_review` textbook mappings from standard learner view, exposes them only behind explicit `includeUnverified` dev/admin inspection with prominent warnings, validates `http:`/`https:` URLs before rendering links, and omits absent optional sections (`usageNote`, `examples`, `textbookMappings`).
 - **Non-destructive study actions:** `addLexemeToStudy` preserves existing `learning`/`review` progress (and `repetitions`/`lapses`) rather than wiping review history; `markLexemeKnown` transitions `reviewStates` cleanly without fabricating quiz direction logs.
@@ -82,12 +83,12 @@ Allowed statuses: `Not started` | `In progress` | `Completed` | `Blocked`
 ### Database / Schema Changes
 - **v1 (`SCHEMA_V1_STORES`):** Created all 12 tables from `docs/DATABASE_SCHEMA.md`.
 - **v2 (`SCHEMA_V2_STORES`):** Added `lexemes.updatedAt`, `textbookMappings.status`, and `reviewStates.[status+dueAt]` compound index.
-- **Phases 3–5:** No schema change required; queries and word details utilize existing v2 tables and indexes cleanly.
+- **Phases 3–6:** No schema change required; queries, word details, and flashcard sessions utilize existing v2 tables and indexes (`reviewStates.[status+dueAt]`, `reviewLogs`, `lexemes.status`) cleanly.
 
 ### Important Files Created or Modified
 - **App & Config (Phase 1 + Phase 5):** `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `tailwind.config.ts`, `postcss.config.js`, `eslint.config.js`, `.prettierrc`, `.prettierignore`, `.gitignore`, `index.html`, `src/vite-env.d.ts`
-- **Source (`src/`):** Phase 1 UI/layout/context/constants, Phase 2 types/schemas/DB/repositories, Phase 3 `src/services/import/*`, `src/schemas/importPipeline.ts`, `src/data/starterDataset.ts`, Phase 4 `src/services/vocabularyBrowserService.ts`, `src/components/vocabulary/VocabularyResultCard.tsx`, `src/pages/VocabularyPage.tsx`, and Phase 5 `src/services/wordDetailService.ts`, `src/pages/WordDetailPage.tsx`, updated `src/AppRoutes.tsx`.
-- **Tests (`tests/`):** Phase 1–4 suites plus Phase 5 `tests/fixtures/wordDetailFixtures.ts`, `tests/wordDetail/wordDetailService.test.ts`, `tests/wordDetail/WordDetailPage.test.tsx`.
+- **Source (`src/`):** Phase 1 UI/layout/context/constants, Phase 2 types/schemas/DB/repositories, Phase 3 `src/services/import/*`, `src/schemas/importPipeline.ts`, `src/data/starterDataset.ts`, Phase 4 `src/services/vocabularyBrowserService.ts`, `src/components/vocabulary/VocabularyResultCard.tsx`, `src/pages/VocabularyPage.tsx`, Phase 5 `src/services/wordDetailService.ts`, `src/pages/WordDetailPage.tsx`, `src/AppRoutes.tsx`, and Phase 6 `src/services/studyScheduler.ts`, `src/services/studySessionService.ts`, `src/pages/StudyPage.tsx`.
+- **Tests (`tests/`):** Phase 1–5 suites plus `tests/setup.ts` (`asyncUtilTimeout: 4000` for parallel fake-indexeddb workers) and Phase 6 `tests/fixtures/studyFixtures.ts`, `tests/study/studySessionService.test.ts`, `tests/study/StudyPage.test.tsx`, updated `tests/VocabularyAndStudy.test.tsx`.
 - **Governance, Progress & Handover:** `PROGRESS.md`, `docs/AGENT_HANDOVER.md`, `antigravity-prompts/00-resume-or-handover.md`, `.agents/rules/nihongo-path.md`.
 
 ### Commands Needed to Run the Project
@@ -104,18 +105,18 @@ npm run build
 ### Environment Requirements
 - **Node.js & npm:** Verified present (`node`, `npm`, `npx` detected on `PATH`).
 - **Windows shell / PATH requirement:** Antigravity's `run_command` tool invokes `powershell`, which requires `C:\Windows\System32\WindowsPowerShell\v1.0` and `C:\Windows\System32` on `%PATH%`.
-- **GitHub repository:** `https://github.com/vinitlonare2420/Nihongo-Path.git` (`main` synced at `6f536ae` prior to Phase 5 edits).
+- **GitHub repository:** `https://github.com/vinitlonare2420/Nihongo-Path.git` (`main` synced at `20f1635` prior to Phase 6 edits).
 
 ---
 
 ## Testing Record
 
-- **Phase 5 verification (verified 2026-12-30):**
+- **Phase 6 verification (verified 2026-12-30):**
   - `tsc --noEmit`: **Passed** (`EXIT: 0`).
   - `eslint .`: **Passed** (`EXIT: 0`, 0 errors, 0 warnings).
   - `prettier --check .`: **Passed** (`EXIT: 0`).
-  - `vitest run`: **Passed** (`EXIT: 0`, `13` test files, `36/36` tests passing: `unicode` 3, `database` 2, `schemas` 4, `importPipeline` 5, `repositories` 3, `vocabularyBrowserService` 3, `wordDetailService` 3, `HomeAndProgress` 2, `AppNavigation` 2, `VocabularyPage` 2, `WordDetailPage` 3, `Settings` 2, `VocabularyAndStudy` 2).
-  - `vite build`: **Passed** (`EXIT: 0`, 1630 modules transformed, built `dist/index.html` 1.25 kB, `dist/assets/index-DRN12O88.css` 25.73 kB, `dist/assets/index-CYHhuTOv.js` 419.73 kB in 2.12s).
+  - `vitest run`: **Passed** (`EXIT: 0`, `15` test files, `40/40` tests passing: `unicode` 3, `database` 2, `schemas` 4, `importPipeline` 5, `repositories` 3, `vocabularyBrowserService` 3, `wordDetailService` 3, `studySessionService` 2, `HomeAndProgress` 2, `AppNavigation` 2, `VocabularyPage` 2, `WordDetailPage` 3, `StudyPage` 2, `Settings` 2, `VocabularyAndStudy` 2).
+  - `vite build`: **Passed** (`EXIT: 0`, 1632 modules transformed, built `dist/index.html` 1.25 kB, `dist/assets/index-BjfGng9S.css` 25.87 kB, `dist/assets/index-CSBX_Np-.js` 436.33 kB in 12.21s).
 - **Known bugs and blockers:**
   1. `run_command` still fails with `exec: "d:\\Nihongo-Path\\powershell": executable file not found in %PATH%`; verification ran directly via `node` against installed `node_modules/` binaries.
 
@@ -124,13 +125,13 @@ npm run build
 ## Agent Handover
 
 ### Exact Next Task
-Await user approval, then implement **Phase 6 — Flashcard learning** (`antigravity-prompts/06-flashcards.md`), wiring `StudyPage` to bidirectional (`ja-en` / `en-ja`) due-review and new-word queues, one-card-at-a-time reveal flow, `Again`/`Hard`/`Good`/`Easy` ratings, keyboard accessibility, session summary, and local persistence (keeping the SRS scheduler isolated in its own service ready for Phase 7).
+Await user approval, then implement **Phase 7 — Deterministic spaced repetition scheduler** (`antigravity-prompts/07-srs.md`), upgrading `src/services/studyScheduler.ts` and session scheduling edge cases with full deterministic SRS transition rules, ease/interval bounds, day-boundary/timezone consistency, recovery behavior, and comprehensive unit tests.
 
 ### Files the Next Agent Should Inspect
 1. `README.md`, `.agents/rules/nihongo-path.md`, `PROGRESS.md`, `docs/AGENT_HANDOVER.md`
-2. `docs/UI_UX_PLAN.md`, `docs/PRODUCT_REQUIREMENTS.md`, `docs/DATABASE_SCHEMA.md`
-3. `src/pages/StudyPage.tsx`, `src/services/reviewRepository.ts`, `src/services/vocabularyBrowserService.ts`, `src/services/wordDetailService.ts`
-4. `antigravity-prompts/06-flashcards.md` and `antigravity-prompts/07-srs.md`
+2. `docs/DATABASE_SCHEMA.md`, `docs/PRODUCT_REQUIREMENTS.md`, `docs/ARCHITECTURE.md`
+3. `src/services/studyScheduler.ts`, `src/services/studySessionService.ts`, `src/services/reviewRepository.ts`, `src/pages/StudyPage.tsx`
+4. `antigravity-prompts/07-srs.md` and `antigravity-prompts/08-dashboard-plan.md`
 
 ---
 
@@ -194,4 +195,10 @@ Await user approval, then implement **Phase 6 — Flashcard learning** (`antigra
 - **Work completed:** Added `src/services/wordDetailService.ts` (`loadWordDetail`, `addLexemeToStudy`, `markLexemeKnown`), `src/pages/WordDetailPage.tsx`, `/vocabulary/:lexemeId` route (`src/AppRoutes.tsx`), card link navigation (`VocabularyResultCard.tsx`), Vite client type reference (`src/vite-env.d.ts`), test fixture (`wordDetailFixtures.ts`), and 6 new unit/UI tests (`wordDetailService.test.ts`, `WordDetailPage.test.tsx`).
 - **Files changed:** `src/vite-env.d.ts`, `src/services/wordDetailService.ts`, `src/pages/WordDetailPage.tsx`, `src/components/vocabulary/VocabularyResultCard.tsx`, `src/AppRoutes.tsx`, `tests/fixtures/wordDetailFixtures.ts`, `tests/wordDetail/wordDetailService.test.ts`, `tests/wordDetail/WordDetailPage.test.tsx`, `PROGRESS.md`.
 - **Tests performed:** `tsc --noEmit` (pass), `eslint .` (pass), `prettier --check .` (pass), `vitest run` (`13` files, `36/36` tests pass), `vite build` (pass, `dist/` built in 2.12s).
-- **Remaining work:** Await user approval before starting Phase 6 (`antigravity-prompts/06-flashcards.md`).
+- **Remaining work:** Proceeded to Phase 6 (`antigravity-prompts/06-flashcards.md`) upon approval.
+
+### 2026-12-30 — Phase 6 Flashcard Learning Session Engine
+- **Work completed:** Implemented isolated deterministic review scheduler (`src/services/studyScheduler.ts`), IndexedDB flashcard queue loader and atomic rating persistence (`src/services/studySessionService.ts`), interactive `StudyPage.tsx` with `ja-en`/`en-ja` directions, `due`/`new` session modes, `always`/`on-reveal`/`off` furigana rules, keyboard shortcuts (`Space`/`Enter`, `1`–`4`), guarded exit confirmation dialog, session summary, and structural fallback preview when unseeded; updated `tests/setup.ts` (`asyncUtilTimeout: 4000`) to prevent worker contention timeouts in parallel `fake-indexeddb` runs; added `studyFixtures.ts`, `studySessionService.test.ts`, and `StudyPage.test.tsx`.
+- **Files changed:** `src/services/studyScheduler.ts`, `src/services/studySessionService.ts`, `src/pages/StudyPage.tsx`, `tests/setup.ts`, `tests/VocabularyAndStudy.test.tsx`, `tests/fixtures/studyFixtures.ts`, `tests/study/studySessionService.test.ts`, `tests/study/StudyPage.test.tsx`, `PROGRESS.md`.
+- **Tests performed:** `tsc --noEmit` (pass), `eslint .` (pass), `prettier --check .` (pass), `vitest run` (`15` files, `40/40` tests pass), `vite build` (pass, `dist/` built in 12.21s).
+- **Remaining work:** Await user approval before starting Phase 7 (`antigravity-prompts/07-srs.md`).

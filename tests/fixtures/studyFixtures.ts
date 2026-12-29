@@ -1,0 +1,152 @@
+import type { CatalogMetadataPayload } from '@/types/vocabulary';
+
+/**
+ * TEST-ONLY synthetic catalog fixture for Phase 6 Flashcard session tests.
+ */
+export const SYNTHETIC_STUDY_CATALOG: CatalogMetadataPayload = {
+  datasetVersion: '0.6.0-test-study',
+  checksum: 'sha256-study-test',
+  updatedAt: '2026-12-30T01:45:00.000Z',
+  sources: [
+    {
+      id: 'src-study-1',
+      name: 'SYNTHETIC STUDY SOURCE',
+      url: 'https://example.invalid/study-source',
+      versionOrAccessDate: '2026-12-30',
+      license: 'SYNTHETIC-TEST-ONLY',
+      attributionText: 'Synthetic study fixture attribution.',
+    },
+  ],
+  lexemes: [
+    {
+      id: 'lex-study-1',
+      primaryFormId: 'form-st-1',
+      recommendedLevel: 'N5',
+      topicIds: ['daily-life'],
+      status: 'verified',
+      createdAt: '2026-12-30T01:45:00.000Z',
+      updatedAt: '2026-12-30T01:45:00.000Z',
+    },
+    {
+      id: 'lex-study-2',
+      primaryFormId: 'form-st-2',
+      recommendedLevel: 'N5',
+      topicIds: ['daily-life'],
+      status: 'verified',
+      createdAt: '2026-12-30T01:45:00.000Z',
+      updatedAt: '2026-12-30T01:45:00.000Z',
+    },
+    {
+      id: 'lex-study-3',
+      primaryFormId: 'form-st-3',
+      recommendedLevel: 'N4',
+      topicIds: ['study-work'],
+      status: 'verified',
+      createdAt: '2026-12-30T01:45:00.000Z',
+      updatedAt: '2026-12-30T01:45:00.000Z',
+    },
+    {
+      id: 'lex-study-unverified',
+      primaryFormId: 'form-st-unv',
+      recommendedLevel: 'N5',
+      topicIds: ['daily-life'],
+      status: 'unverified',
+      createdAt: '2026-12-30T01:45:00.000Z',
+      updatedAt: '2026-12-30T01:45:00.000Z',
+    },
+  ],
+  forms: [
+    {
+      id: 'form-st-1',
+      lexemeId: 'lex-study-1',
+      text: '学習一',
+      script: 'kanji',
+      isPrimary: true,
+    },
+    {
+      id: 'form-st-2',
+      lexemeId: 'lex-study-2',
+      text: '学習二',
+      script: 'kanji',
+      isPrimary: true,
+    },
+    {
+      id: 'form-st-3',
+      lexemeId: 'lex-study-3',
+      text: '応用三',
+      script: 'kanji',
+      isPrimary: true,
+    },
+    {
+      id: 'form-st-unv',
+      lexemeId: 'lex-study-unverified',
+      text: '未確認四',
+      script: 'kanji',
+      isPrimary: true,
+    },
+  ],
+  readings: [
+    {
+      id: 'read-st-1',
+      lexemeId: 'lex-study-1',
+      text: 'がくしゅういち',
+      readingType: 'kana',
+      sourceIds: ['src-study-1'],
+    },
+    {
+      id: 'read-st-2',
+      lexemeId: 'lex-study-2',
+      text: 'がくしゅうに',
+      readingType: 'kana',
+      sourceIds: ['src-study-1'],
+    },
+    {
+      id: 'read-st-3',
+      lexemeId: 'lex-study-3',
+      text: 'おうようさん',
+      readingType: 'kana',
+      sourceIds: ['src-study-1'],
+    },
+    {
+      id: 'read-st-unv',
+      lexemeId: 'lex-study-unverified',
+      text: 'みかくにんよん',
+      readingType: 'kana',
+      sourceIds: ['src-study-1'],
+    },
+  ],
+  senses: [
+    {
+      id: 'sense-st-1',
+      lexemeId: 'lex-study-1',
+      glosses: ['synthetic card one'],
+      partOfSpeech: ['noun'],
+      usageNote: 'First synthetic card note.',
+      sourceIds: ['src-study-1'],
+    },
+    {
+      id: 'sense-st-2',
+      lexemeId: 'lex-study-2',
+      glosses: ['synthetic card two'],
+      partOfSpeech: ['noun'],
+      sourceIds: ['src-study-1'],
+    },
+    {
+      id: 'sense-st-3',
+      lexemeId: 'lex-study-3',
+      glosses: ['synthetic n4 card three'],
+      partOfSpeech: ['verb'],
+      sourceIds: ['src-study-1'],
+    },
+    {
+      id: 'sense-st-unv',
+      lexemeId: 'lex-study-unverified',
+      glosses: ['must never queue'],
+      partOfSpeech: ['noun'],
+      sourceIds: ['src-study-1'],
+    },
+  ],
+  levelAssignments: [],
+  textbookMappings: [],
+  examples: [],
+};
