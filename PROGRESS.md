@@ -16,7 +16,7 @@
 
 - **Project:** Nihongo Path
 - **Purpose:** Comprehensive, local-first Japanese vocabulary learning web application for JLPT N5 and N4 learners, with source provenance and verified textbook mappings (`Genki`, `Minna no Nihongo`).
-- **Current development phase:** Phase 2 — Domain model, Zod schemas, and Dexie/IndexedDB layer (`antigravity-prompts/02-data-layer.md`) **verified** (`typecheck`, `lint`, `format:check`, `vitest` 17/17, `vite build` all passing); awaiting approval for Phase 3 (`antigravity-prompts/03-import-pipeline.md`).
+- **Current development phase:** Phase 3 — Vocabulary import and data-quality pipeline (`antigravity-prompts/03-import-pipeline.md`) **verified** (`typecheck`, `lint`, `format:check`, `vitest` 25/25, `vite build` all passing); awaiting approval for Phase 4 (`antigravity-prompts/04-vocabulary-browser.md`).
 - **Current development agent/tool:** Google Antigravity
 - **Last updated:** 2026-12-30
 
@@ -27,9 +27,9 @@
 - **Completed phases:**
   - `Phase 1` — Scaffold and UI Foundation (`antigravity-prompts/01-scaffold.md`) *(verified: TypeScript, ESLint, Prettier, 4 Vitest suites / 8 tests, Vite build; live dev-server browser walkthrough optional)*
   - `Phase 2` — Domain model, Zod schemas, and Dexie/IndexedDB layer (`antigravity-prompts/02-data-layer.md`) *(verified: TypeScript, ESLint, Prettier, 7 Vitest suites / 17 tests, Vite build)*
-- **Current phase:** Ready for `Phase 3 — Vocabulary import and data-quality pipeline` (`antigravity-prompts/03-import-pipeline.md`), pending user approval.
+  - `Phase 3` — Vocabulary import and data-quality pipeline (`antigravity-prompts/03-import-pipeline.md`) *(verified: TypeScript, ESLint, Prettier, 9 Vitest suites / 25 tests, Vite build)*
+- **Current phase:** Ready for `Phase 4 — Vocabulary browser connected to indexed local queries` (`antigravity-prompts/04-vocabulary-browser.md`), pending user approval.
 - **Pending phases:**
-  - `Phase 3` — Vocabulary import and data-quality pipeline (`antigravity-prompts/03-import-pipeline.md`)
   - `Phase 4` — Vocabulary browser connected to indexed local queries (`antigravity-prompts/04-vocabulary-browser.md`)
   - `Phase 5` — Word detail view and provenance display (`antigravity-prompts/05-word-details.md`)
   - `Phase 6` — Flashcard learning session engine (`antigravity-prompts/06-flashcards.md`)
@@ -38,7 +38,7 @@
   - `Phase 9` — PWA and offline support (`antigravity-prompts/09-pwa-offline.md`)
   - `Phase 10` — Verified textbook organization and mappings (`antigravity-prompts/10-textbook-mapping.md`)
   - `Phase 11` — Accessibility, responsive QA, data quality, and release audit (`antigravity-prompts/11-release-audit.md`)
-- **Percentage estimate (estimate only, not verified completion):** ~18%–22% of overall MVP scope (Phases 1 and 2 verified; Phases 3–11 import pipeline, browser/detail/flashcard/SRS engines, daily plan, PWA caching, textbook mappings, and release audit remain).
+- **Percentage estimate (estimate only, not verified completion):** ~27%–32% of overall MVP scope (Phases 1–3 verified; Phases 4–11 browser/detail/flashcard/SRS engines, daily plan, PWA caching, textbook mappings, and release audit remain).
 
 ---
 
@@ -48,11 +48,11 @@ Allowed statuses: `Not started` | `In progress` | `Completed` | `Blocked`
 
 | Feature | Status | Notes |
 |---|---|---|
-| React/TypeScript foundation | Completed | Strict `tsconfig.json`, `tsc --noEmit`, `eslint .`, `prettier --check .`, `vite build`, and Vitest (`4` files, `8` tests) verified in Phase 1. |
+| React/TypeScript foundation | Completed | Strict `tsconfig.json`, `tsc --noEmit`, `eslint .`, `prettier --check .`, `vite build`, and Vitest verified across Phases 1–3. |
 | Navigation and page layout | Completed | `AppShell` with skip link, desktop/tablet top nav, mobile bottom tab bar, 5 routes + 404 fallback, and light/dark theme switcher verified via `AppNavigation.test.tsx` and `vite build`. |
 | Dashboard | In progress | Phase 1 `HomePage` scaffold UI verified; Phase 8 adaptive daily plan and live IndexedDB data wiring pending. |
 | Vocabulary browser | In progress | Phase 1 `VocabularyPage` filter/empty-state UI verified; Phase 4 Dexie-indexed browser queries pending. |
-| Vocabulary data pipeline | Not started | Scheduled for Phase 3 (`antigravity-prompts/03-import-pipeline.md`). |
+| Vocabulary data pipeline | Completed | Phase 3 Zod import schemas, NFC normalization (`unicode.ts`), provenance/license/textbook-policy verification, duplicate/conflict/missing-provenance reporting, empty starter dataset, idempotent versioned imports (`importPipeline.ts`), and 8 new tests verified. |
 | Vocabulary details | Not started | Scheduled for Phase 5 (`antigravity-prompts/05-word-details.md`). |
 | Flashcards | In progress | Phase 1 `StudyPage` UI (`ja-en`/`en-ja`, `due`/`new`, rating controls, structural layout preview) verified; Phase 6 session engine pending. |
 | Spaced repetition | Not started | Scheduled for Phase 7 (`antigravity-prompts/07-srs.md`). |
@@ -60,8 +60,8 @@ Allowed statuses: `Not started` | `In progress` | `Completed` | `Blocked`
 | Daily study goals | In progress | Preferences UI verified in Phase 1; `settingsRepository` verified in Phase 2 tests. Phase 8 adaptive recalculation pending. |
 | IndexedDB persistence | Completed | Domain types, Zod schemas, Dexie v1→v2 database/migrations, repositories, `createDexieDataPort`, synthetic test fixture, and 3 DB test suites verified (`typecheck`, `lint`, `vitest`, `build`). |
 | PWA/offline support | Not started | Scheduled for Phase 9 (`antigravity-prompts/09-pwa-offline.md`). |
-| Textbook organization | Not started | Filter option placeholder exists in `VocabularyPage`; verified mapping schema table exists in Phase 2 Dexie DB. Full import/UI support is Phase 10 (`antigravity-prompts/10-textbook-mapping.md`). |
-| Testing and release audit | In progress | Phases 1 & 2 Vitest + RTL suites verified (`7` test files, `17/17` tests passing); Phase 11 full release audit pending. |
+| Textbook organization | Not started | Filter option placeholder exists in `VocabularyPage`; verified mapping schema table and placeholder policy checks exist in Phases 2–3. Full import/UI support is Phase 10 (`antigravity-prompts/10-textbook-mapping.md`). |
+| Testing and release audit | In progress | Phases 1–3 Vitest + RTL suites verified (`9` test files, `25/25` tests passing); Phase 11 full release audit pending. |
 
 ---
 
@@ -73,20 +73,22 @@ Allowed statuses: `Not started` | `In progress` | `Completed` | `Blocked`
 
 ### Important Architectural Decisions
 - **Local-first MVP:** No authentication, user accounts, cloud sync, Supabase, or backend APIs.
-- **No fabricated data:** Zero fake vocabulary rows in production UI. Phase 2 synthetic test fixture lives exclusively under `tests/fixtures/syntheticVocabularyFixture.ts` and uses explicit `[SYNTHETIC-*]` markers.
-- **Dexie-ready port:** `FoundationDataPort` is now implemented by both `foundationDataPort` (Phase 1 empty baseline) and `createDexieDataPort` (Phase 2 IndexedDB adapter).
-- **Non-destructive metadata upserts:** `upsertCatalogMetadata` executes a Dexie transaction covering only catalog/metadata tables (`sources`, `lexemes`, `forms`, `readings`, `senses`, `levelAssignments`, `textbookMappings`, `examples`, `datasetMeta`), deliberately excluding `reviewStates` and `reviewLogs`.
-- **Versioned migrations:** `src/db/migrations.ts` defines schema `v1` (baseline from `docs/DATABASE_SCHEMA.md`) and `v2` (adds `lexemes.updatedAt`, `textbookMappings.status`, and `reviewStates.[status+dueAt]` compound index with non-destructive upgrade metadata).
-- **Testability:** Router routes are exported separately from `BrowserRouter`, hooks/style helpers are split for `eslint-plugin-react-refresh`, and `tests/setup.ts` provides a Node 26 `localStorage` polyfill plus explicit `@testing-library/jest-dom/matchers` registration.
+- **No fabricated data:** Zero fake vocabulary rows in production UI. `src/data/starterDataset.ts` provides only `STARTER_EMPTY_DATASET` (`0.0.0-empty`), while synthetic fixtures stay strictly in `tests/fixtures/`.
+- **Dexie-ready port:** `FoundationDataPort` is implemented by both `foundationDataPort` (Phase 1 empty baseline) and `createDexieDataPort` (Phase 2 IndexedDB adapter).
+- **Non-destructive metadata upserts & idempotent imports:** `upsertCatalogMetadata` excludes `reviewStates` and `reviewLogs`; `importVocabularyBatch` computes a deterministic FNV-1a checksum (`computeDeterministicChecksum`) and skips redundant writes on identical `(datasetVersion, checksum)` repeats unless forced.
+- **NFC without NFKC destruction:** `normalizeToNfc` applies Unicode NFC normalization while preserving original Japanese script forms (never using NFKC) and logging original-to-NFC spelling traces in `ImportReport`.
+- **Separate data concepts & homograph handling:** `runImportPipeline` preserves source-specific N5/N4 disagreements, flags duplicates (same form + reading + gloss), and flags conflicting readings or meanings for human review rather than merging blindly.
+- **Versioned migrations:** `src/db/migrations.ts` defines schema `v1` and `v2` (non-destructive upgrade preserving review history).
 
 ### Database / Schema Changes
-- **v1 (`SCHEMA_V1_STORES`):** Created all 12 tables from `docs/DATABASE_SCHEMA.md` (`lexemes`, `forms`, `readings`, `senses`, `levelAssignments`, `textbookMappings`, `examples`, `sources`, `reviewStates`, `reviewLogs`, `settings`, `datasetMeta`).
-- **v2 (`SCHEMA_V2_STORES`):** Added `lexemes.updatedAt`, `textbookMappings.status`, and `reviewStates.[status+dueAt]` compound index; upgrade hook records `datasetMeta.schemaVersion = '2'` without touching review history.
+- **v1 (`SCHEMA_V1_STORES`):** Created all 12 tables from `docs/DATABASE_SCHEMA.md`.
+- **v2 (`SCHEMA_V2_STORES`):** Added `lexemes.updatedAt`, `textbookMappings.status`, and `reviewStates.[status+dueAt]` compound index.
+- **Phase 3:** No schema version bump needed; `importVocabularyBatch` records `datasetVersion`, `datasetUpdatedAt`, and `datasetChecksum` in `datasetMeta`.
 
 ### Important Files Created or Modified
 - **App & Config (Phase 1):** `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `tailwind.config.ts`, `postcss.config.js`, `eslint.config.js`, `.prettierrc`, `.prettierignore`, `.gitignore`, `index.html`
-- **Source (`src/`):** Phase 1 UI/layout/context/constants plus Phase 2 `src/types/vocabulary.ts`, `src/schemas/vocabulary.ts`, `src/db/migrations.ts`, `src/db/nihongoDb.ts`, `src/services/vocabularyRepository.ts`, `src/services/reviewRepository.ts`, `src/services/settingsRepository.ts`, `src/services/dexieDataPort.ts`.
-- **Tests (`tests/`):** Phase 1 suites (`setup.ts`, `AppNavigation.test.tsx`, `HomeAndProgress.test.tsx`, `VocabularyAndStudy.test.tsx`, `Settings.test.tsx`) plus Phase 2 `tests/fixtures/syntheticVocabularyFixture.ts`, `tests/db/schemas.test.ts`, `tests/db/database.test.ts`, `tests/db/repositories.test.ts`.
+- **Source (`src/`):** Phase 1 UI/layout/context/constants, Phase 2 types/schemas/DB/repositories, and Phase 3 `src/services/import/unicode.ts`, `src/schemas/importPipeline.ts`, `src/services/import/importPipeline.ts`, `src/data/starterDataset.ts`.
+- **Tests (`tests/`):** Phase 1 UI suites (`setup.ts`, `AppNavigation.test.tsx`, `HomeAndProgress.test.tsx`, `VocabularyAndStudy.test.tsx`, `Settings.test.tsx`), Phase 2 DB suites (`tests/fixtures/syntheticVocabularyFixture.ts`, `tests/db/*`), and Phase 3 suites (`tests/fixtures/importFixtures.ts`, `tests/import/unicode.test.ts`, `tests/import/importPipeline.test.ts`).
 - **Governance, Progress & Handover:** `PROGRESS.md`, `docs/AGENT_HANDOVER.md`, `antigravity-prompts/00-resume-or-handover.md`, `.agents/rules/nihongo-path.md`.
 
 ### Commands Needed to Run the Project
@@ -103,18 +105,18 @@ npm run build
 ### Environment Requirements
 - **Node.js & npm:** Verified present (`node`, `npm`, `npx` detected on `PATH`).
 - **Windows shell / PATH requirement:** Antigravity's `run_command` tool invokes `powershell`, which requires `C:\Windows\System32\WindowsPowerShell\v1.0` and `C:\Windows\System32` on `%PATH%`.
-- **GitHub repository:** `https://github.com/vinitlonare2420/Nihongo-Path.git` (`main` synced at `9df9e60` prior to Phase 2 edits).
+- **GitHub repository:** `https://github.com/vinitlonare2420/Nihongo-Path.git` (`main` synced at `7058c95` prior to Phase 3 edits).
 
 ---
 
 ## Testing Record
 
-- **Phase 2 verification (verified 2026-12-30):**
+- **Phase 3 verification (verified 2026-12-30):**
   - `tsc --noEmit`: **Passed** (`EXIT: 0`).
   - `eslint .`: **Passed** (`EXIT: 0`, 0 errors, 0 warnings).
   - `prettier --check .`: **Passed** (`EXIT: 0`).
-  - `vitest run`: **Passed** (`EXIT: 0`, `7` test files, `17/17` tests passing: `schemas` 4, `database` 2, `repositories` 3, `HomeAndProgress` 2, `Settings` 2, `AppNavigation` 2, `VocabularyAndStudy` 2).
-  - `vite build`: **Passed** (`EXIT: 0`, 1606 modules transformed, built `dist/` in 9.43s).
+  - `vitest run`: **Passed** (`EXIT: 0`, `9` test files, `25/25` tests passing: `unicode` 3, `importPipeline` 5, `schemas` 4, `database` 2, `repositories` 3, `HomeAndProgress` 2, `Settings` 2, `AppNavigation` 2, `VocabularyAndStudy` 2).
+  - `vite build`: **Passed** (`EXIT: 0`, 1606 modules transformed, built `dist/` in 1.56s).
 - **Known bugs and blockers:**
   1. `run_command` still fails with `exec: "d:\\Nihongo-Path\\powershell": executable file not found in %PATH%`; verification ran directly via `node` against installed `node_modules/` binaries.
 
@@ -123,13 +125,13 @@ npm run build
 ## Agent Handover
 
 ### Exact Next Task
-Await user approval, then implement **Phase 3 — Vocabulary import and data-quality pipeline** (`antigravity-prompts/03-import-pipeline.md`), reading `docs/VOCABULARY_DATA_PLAN.md` first and reusing `catalogMetadataPayloadSchema` + `upsertCatalogMetadata`.
+Await user approval, then implement **Phase 4 — Vocabulary browser** (`antigravity-prompts/04-vocabulary-browser.md`), connecting `VocabularyPage` to indexed Dexie queries (with empty-dataset and no-results states, keyboard accessibility, and component/service tests).
 
 ### Files the Next Agent Should Inspect
 1. `README.md`, `.agents/rules/nihongo-path.md`, `PROGRESS.md`, `docs/AGENT_HANDOVER.md`
-2. `docs/DATABASE_SCHEMA.md`, `docs/VOCABULARY_DATA_PLAN.md`
-3. `src/types/vocabulary.ts`, `src/schemas/vocabulary.ts`, `src/db/migrations.ts`, `src/db/nihongoDb.ts`, `src/services/vocabularyRepository.ts`, `src/services/reviewRepository.ts`, `src/services/dexieDataPort.ts`
-4. `tests/db/*.test.ts` and `antigravity-prompts/03-import-pipeline.md` (when approved for Phase 3)
+2. `docs/UI_UX_PLAN.md`, `docs/VOCABULARY_DATA_PLAN.md`, `docs/DATABASE_SCHEMA.md`
+3. `src/pages/VocabularyPage.tsx`, `src/services/vocabularyRepository.ts`, `src/services/import/importPipeline.ts`, `src/data/starterDataset.ts`
+4. `antigravity-prompts/04-vocabulary-browser.md`
 
 ---
 
@@ -166,7 +168,13 @@ Await user approval, then implement **Phase 3 — Vocabulary import and data-qua
 - **Remaining work:** Verified in the session below.
 
 ### 2026-12-30 — Phase 2 Verification Passing
-- **Work completed:** Confirmed `dexie`, `zod`, and `fake-indexeddb` installed; verified all Phase 1 and Phase 2 checks cleanly; marked `Phase 2` and `IndexedDB persistence` as `Completed` in `PROGRESS.md`.
+- **Work completed:** Confirmed `dexie`, `zod`, and `fake-indexeddb` installed; verified all Phase 1 and Phase 2 checks cleanly; marked `Phase 2` and `IndexedDB persistence` as `Completed` in `PROGRESS.md` (pushed as `7058c95`).
 - **Files changed:** `PROGRESS.md`.
 - **Tests performed:** `tsc --noEmit` (pass), `eslint .` (pass), `prettier --check .` (pass), `vitest run` (`7` files, `17/17` tests pass), `vite build` (pass).
-- **Remaining work:** Await user approval before starting Phase 3 (`antigravity-prompts/03-import-pipeline.md`).
+- **Remaining work:** Proceed to Phase 3 (`antigravity-prompts/03-import-pipeline.md`).
+
+### 2026-12-30 — Phase 3 Vocabulary Import & Data-Quality Pipeline
+- **Work completed:** Implemented `normalizeToNfc` / deterministic checksums (`unicode.ts`), Zod import batch/record schemas (`importPipeline.ts`), validation + provenance/license/textbook-policy checks + duplicate & reading/meaning/level conflict detection + idempotent versioned import (`services/import/importPipeline.ts`), empty starter dataset (`starterDataset.ts`), test fixtures, and 8 unit/integration tests (`unicode.test.ts`, `importPipeline.test.ts`).
+- **Files changed:** `src/services/import/unicode.ts`, `src/schemas/importPipeline.ts`, `src/services/import/importPipeline.ts`, `src/data/starterDataset.ts`, `tests/fixtures/importFixtures.ts`, `tests/import/unicode.test.ts`, `tests/import/importPipeline.test.ts`, `PROGRESS.md`.
+- **Tests performed:** `tsc --noEmit` (pass), `eslint .` (pass), `prettier --check .` (pass), `vitest run` (`9` files, `25/25` tests pass), `vite build` (pass, `dist/` built).
+- **Remaining work:** Await user approval before starting Phase 4 (`antigravity-prompts/04-vocabulary-browser.md`).
