@@ -23,7 +23,7 @@ describe('VocabularyPage and StudyPage', () => {
     expect(
       screen.getAllByText(/jlpt does not publish an exhaustive official word list/i).length,
     ).toBeGreaterThan(0);
-    expect(screen.getByText(/no vocabulary records imported yet/i)).toBeVisible();
+    expect(await screen.findByText(/no vocabulary records imported yet/i)).toBeVisible();
 
     const searchInput = screen.getByLabelText(/search japanese, reading, kanji, or english/i);
     await user.type(searchInput, 'taberu');

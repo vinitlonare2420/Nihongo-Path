@@ -1,5 +1,14 @@
-import { useMemo, useState } from 'react';
-import { BookOpen, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -8,6 +17,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { VocabularyResultCard } from '@/components/vocabulary/VocabularyResultCard';
 import {
   COVERAGE_DISCLAIMER,
   INITIAL_VOCABULARY_FILTERS,
@@ -17,6 +27,11 @@ import {
   TOPIC_OPTIONS,
   VOCABULARY_LEVEL_OPTIONS,
 } from '@/constants/studyOptions';
+import { getSharedDatabase, type NihongoPathDatabase } from '@/db/nihongoDb';
+import {
+  queryVocabularyBrowser,
+  type VocabularyBrowserQueryResult,
+} from '@/services/vocabularyBrowserService';
 import type {
   LearningStatusFilter,
   PartOfSpeechFilter,
@@ -25,8 +40,29 @@ import type {
   VocabularyFilterState,
 } from '@/types/foundation';
 
-export function VocabularyPage() {
+interface VocabularyPageProps {
+  database?: NihongoPathDatabase;
+  pageSize?: number;
+}
+
+const DEFAULT_PAGE_SIZE = 24;
+
+export function VocabularyPage({ database, pageSize = DEFAULT_PAGE_SIZE }: VocabularyPageProps) {
+  const db = useMemo(() => database ?? getSharedDatabase(), [database]);
   const [filters, setFilters] = useState<VocabularyFilterState>(INITIAL_VOCABULARY_FILTERS);
+  const [page, setPage] = useState(1);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [result, setResult] = useState<VocabularyBrowserQueryResult>({
+    datasetHasEntries: false,
+    totalCatalogLexemes: 0,
+    totalMatched: 0,
+    page: 1,
+    pageSize,
+    totalPages: 1,
+    items: [],
+  });
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -39,9 +75,47 @@ export function VocabularyPage() {
     return count;
   }, [filters]);
 
-  const handleReset = () => {
+  const updateFilters = useCallback(
+    (updater: (prev: VocabularyFilterState) => VocabularyFilterState) => {
+      setFilters(updater);
+      setPage(1);
+    },
+    [],
+  );
+
+  const handleReset = useCallback(() => {
     setFilters(INITIAL_VOCABULARY_FILTERS);
-  };
+    setPage(1);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    void queryVocabularyBrowser(db, filters, { page, pageSize })
+      .then((nextResult) => {
+        if (active) {
+          setResult(nextResult);
+          setIsLoading(false);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setErrorMessage(
+            error instanceof Error ? error.message : 'Unable to read local vocabulary storage.',
+          );
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [db, filters, page, pageSize, reloadToken]);
+
+  const rangeStart = result.totalMatched === 0 ? 0 : (result.page - 1) * result.pageSize + 1;
+  const rangeEnd = Math.min(result.totalMatched, result.page * result.pageSize);
 
   return (
     <div className="space-y-6">
@@ -49,7 +123,13 @@ export function VocabularyPage() {
         eyebrow="Curated Collection"
         title="Vocabulary browser"
         description="Filter N5 and N4 vocabulary by spelling, reading, part of speech, topic, verified textbook mapping, and study status."
-        actions={<Badge variant="neutral">0 imported words</Badge>}
+        actions={
+          <Badge variant="neutral" className="tabular-nums">
+            {result.datasetHasEntries
+              ? `${result.totalMatched} matching`
+              : `${result.totalCatalogLexemes} imported words`}
+          </Badge>
+        }
       />
 
       <div
@@ -70,7 +150,7 @@ export function VocabularyPage() {
               label="Filter vocabulary by JLPT level"
               value={filters.level}
               options={VOCABULARY_LEVEL_OPTIONS}
-              onChange={(level) => setFilters((prev) => ({ ...prev, level }))}
+              onChange={(level) => updateFilters((prev) => ({ ...prev, level }))}
             />
           </div>
 
@@ -90,10 +170,22 @@ export function VocabularyPage() {
                 id="vocab-search"
                 type="search"
                 value={filters.query}
-                onChange={(event) => setFilters((prev) => ({ ...prev, query: event.target.value }))}
+                onChange={(event) =>
+                  updateFilters((prev) => ({ ...prev, query: event.target.value }))
+                }
                 placeholder="Search Japanese, hiragana, kanji, or English..."
-                className="min-h-[44px] w-full rounded-xl border border-border bg-canvas pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="min-h-[44px] w-full rounded-xl border border-border bg-canvas pl-10 pr-10 text-sm text-ink placeholder:text-ink-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
+              {filters.query.length > 0 ? (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => updateFilters((prev) => ({ ...prev, query: '' }))}
+                  className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
           </div>
         </div>
@@ -124,7 +216,7 @@ export function VocabularyPage() {
                 id="filter-pos"
                 value={filters.partOfSpeech}
                 onChange={(event) =>
-                  setFilters((prev) => ({
+                  updateFilters((prev) => ({
                     ...prev,
                     partOfSpeech: event.target.value as PartOfSpeechFilter,
                   }))
@@ -147,7 +239,7 @@ export function VocabularyPage() {
                 id="filter-topic"
                 value={filters.topic}
                 onChange={(event) =>
-                  setFilters((prev) => ({
+                  updateFilters((prev) => ({
                     ...prev,
                     topic: event.target.value as TopicFilter,
                   }))
@@ -170,7 +262,7 @@ export function VocabularyPage() {
                 id="filter-textbook"
                 value={filters.textbook}
                 onChange={(event) =>
-                  setFilters((prev) => ({
+                  updateFilters((prev) => ({
                     ...prev,
                     textbook: event.target.value as TextbookFilter,
                   }))
@@ -193,7 +285,7 @@ export function VocabularyPage() {
                 id="filter-status"
                 value={filters.status}
                 onChange={(event) =>
-                  setFilters((prev) => ({
+                  updateFilters((prev) => ({
                     ...prev,
                     status: event.target.value as LearningStatusFilter,
                   }))
@@ -211,29 +303,114 @@ export function VocabularyPage() {
         </div>
       </Card>
 
-      <EmptyState
-        icon={BookOpen}
-        title="No vocabulary records imported yet"
-        description={
-          activeFilterCount > 0
-            ? 'No vocabulary entries exist in local storage yet for the selected filters. Once verified N5 and N4 datasets are imported, matching words will appear here with written form, kana reading, English gloss, and source provenance.'
-            : 'No verified vocabulary dataset is stored in IndexedDB yet. This browser is wired for indexed Japanese, reading, kanji, and English queries without inventing sample production vocabulary.'
-        }
-        note="Genki and Minna no Nihongo filters will surface entries only when verified, legally sourced textbook mappings are imported."
-        action={
-          <>
-            {activeFilterCount > 0 ? (
-              <Button variant="secondary" onClick={handleReset}>
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Clear filters</span>
-              </Button>
+      {isLoading ? (
+        <div role="status" aria-live="polite" className="space-y-3">
+          <p className="text-xs font-medium text-ink-muted">Loading local vocabulary index...</p>
+          {[0, 1, 2].map((skeleton) => (
+            <div
+              key={skeleton}
+              aria-hidden="true"
+              className="h-24 animate-pulse rounded-2xl border border-border bg-surface/80 p-5 motion-reduce:animate-none"
+            />
+          ))}
+        </div>
+      ) : errorMessage ? (
+        <EmptyState
+          icon={AlertCircle}
+          title="Unable to query local vocabulary database"
+          description={errorMessage}
+          action={
+            <Button variant="secondary" onClick={() => setReloadToken((value) => value + 1)}>
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Retry query</span>
+            </Button>
+          }
+        />
+      ) : !result.datasetHasEntries ? (
+        <EmptyState
+          icon={BookOpen}
+          title="No vocabulary records imported yet"
+          description="No verified vocabulary dataset is stored in IndexedDB yet. Once verified N5 and N4 datasets are imported through the Phase 3 data pipeline, you can browse and search by Japanese spelling, kana reading, kanji, and English meaning here."
+          note="Genki and Minna no Nihongo filters surface entries only when verified, legally sourced textbook mappings are imported."
+          action={
+            <>
+              {activeFilterCount > 0 ? (
+                <Button variant="secondary" onClick={handleReset}>
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>Clear filters</span>
+                </Button>
+              ) : null}
+              <Link to="/settings" className={getButtonClasses('outline', 'md')}>
+                <span>View source &amp; license policy</span>
+              </Link>
+            </>
+          }
+        />
+      ) : result.items.length === 0 ? (
+        <EmptyState
+          icon={Search}
+          title="No vocabulary matches your current filters"
+          description="Try broadening your search query, switching the JLPT level selector to All, or clearing active part-of-speech, topic, textbook, or status filters."
+          action={
+            <Button variant="secondary" onClick={handleReset}>
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Reset all filters</span>
+            </Button>
+          }
+        />
+      ) : (
+        <section aria-label="Vocabulary results" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+            <p className="tabular-nums">
+              Showing <span className="font-semibold text-ink">{rangeStart}</span>–
+              <span className="font-semibold text-ink">{rangeEnd}</span> of{' '}
+              <span className="font-semibold text-ink">{result.totalMatched}</span> verified entries
+            </p>
+            {result.totalPages > 1 ? (
+              <p className="tabular-nums">
+                Page {result.page} of {result.totalPages}
+              </p>
             ) : null}
-            <Link to="/settings" className={getButtonClasses('outline', 'md')}>
-              <span>View source &amp; license policy</span>
-            </Link>
-          </>
-        }
-      />
+          </div>
+
+          <ul aria-label="Vocabulary list" className="space-y-3">
+            {result.items.map((item) => (
+              <li key={item.lexemeId}>
+                <VocabularyResultCard item={item} />
+              </li>
+            ))}
+          </ul>
+
+          {result.totalPages > 1 ? (
+            <nav
+              aria-label="Vocabulary pagination"
+              className="flex items-center justify-between gap-3 border-t border-border pt-4"
+            >
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={result.page <= 1}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Previous</span>
+              </Button>
+              <span className="text-xs font-medium text-ink-muted tabular-nums">
+                Page {result.page} of {result.totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={result.page >= result.totalPages}
+                onClick={() => setPage((current) => Math.min(result.totalPages, current + 1))}
+              >
+                <span>Next</span>
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </nav>
+          ) : null}
+        </section>
+      )}
     </div>
   );
 }
