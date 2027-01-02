@@ -279,7 +279,11 @@ export async function submitFlashcardRating(
   const nowMs = params.nowMs ?? Date.now();
   const scheduler = params.scheduler ?? scheduleFlashcardReview;
 
-  const previousDueAt = params.card.reviewState?.dueAt ?? nowMs;
+  const rawPreviousDueAt = params.card.reviewState?.dueAt;
+  const previousDueAt =
+    rawPreviousDueAt !== undefined && Number.isFinite(rawPreviousDueAt) && rawPreviousDueAt >= 0
+      ? rawPreviousDueAt
+      : nowMs;
   const nextState = scheduler(params.card.lexemeId, params.card.reviewState, params.rating, nowMs);
 
   const log: ReviewLog = {
