@@ -85,7 +85,20 @@ export const exampleSchema = z.object({
 export const sourceRecordSchema = z.object({
   id: nonEmptyString,
   name: nonEmptyString,
-  url: z.string().url(),
+  url: z
+    .string()
+    .url()
+    .refine(
+      (rawUrl) => {
+        try {
+          const protocol = new URL(rawUrl).protocol;
+          return protocol === 'https:' || protocol === 'http:';
+        } catch {
+          return false;
+        }
+      },
+      { message: 'Source URL must use http: or https: protocol.' },
+    ),
   versionOrAccessDate: nonEmptyString,
   license: nonEmptyString,
   attributionText: nonEmptyString,

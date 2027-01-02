@@ -177,7 +177,7 @@ export function VocabularyPage({ database, pageSize = DEFAULT_PAGE_SIZE }: Vocab
                   updateFilters((prev) => ({ ...prev, query: event.target.value }))
                 }
                 placeholder="Search Japanese, hiragana, kanji, or English..."
-                className="min-h-[44px] w-full rounded-xl border border-border bg-canvas pl-10 pr-10 text-sm text-ink placeholder:text-ink-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="min-h-[44px] w-full rounded-xl border border-border bg-canvas pl-10 pr-10 text-sm text-ink placeholder:text-ink-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-search-cancel-button]:hidden"
               />
               {filters.query.length > 0 ? (
                 <button

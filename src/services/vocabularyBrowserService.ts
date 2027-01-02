@@ -79,9 +79,12 @@ function matchesPartOfSpeechFilter(
   const aliases = POS_ALIASES[filter];
   return entryPosList.some((rawPos) => {
     const normalized = rawPos.trim().toLowerCase();
+    const tokens = normalized.split(/[\s,/()]+/).filter((token) => token.length > 0);
     return aliases.some(
       (alias) =>
-        normalized === alias || normalized.startsWith(`${alias}-`) || normalized.includes(alias),
+        normalized === alias ||
+        tokens.includes(alias) ||
+        tokens.some((token) => token.startsWith(`${alias}-`)),
     );
   });
 }
@@ -147,8 +150,11 @@ export async function queryVocabularyBrowser(
   filters: VocabularyFilterState,
   options: VocabularyBrowserQueryOptions = {},
 ): Promise<VocabularyBrowserQueryResult> {
-  const pageSize = Math.max(1, options.pageSize ?? DEFAULT_PAGE_SIZE);
-  const requestedPage = Math.max(1, options.page ?? 1);
+  const rawPageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
+  const pageSize =
+    Number.isFinite(rawPageSize) && rawPageSize >= 1 ? Math.floor(rawPageSize) : DEFAULT_PAGE_SIZE;
+  const rawPage = options.page ?? 1;
+  const requestedPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
   if (typeof indexedDB === 'undefined') {
     return {

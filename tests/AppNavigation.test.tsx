@@ -52,7 +52,7 @@ describe('AppShell and route navigation', () => {
     const user = userEvent.setup();
     renderAt('/unknown-path');
 
-    expect(screen.getByRole('heading', { level: 2, name: /page not found/i })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: /page not found/i })).toBeVisible();
     await user.click(screen.getByRole('link', { name: /back to home/i }));
     expect(
       screen.getByRole('heading', { level: 1, name: /your daily japanese study path/i }),

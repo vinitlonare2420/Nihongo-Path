@@ -134,6 +134,7 @@ export function WordDetailPage({
         <EmptyState
           icon={Sparkles}
           title="Vocabulary entry not found"
+          headingLevel="h1"
           description="No record with that identifier exists in your local IndexedDB catalog."
           action={
             <Link to="/vocabulary" className={getButtonClasses('primary', 'md')}>
@@ -145,6 +146,7 @@ export function WordDetailPage({
         <EmptyState
           icon={AlertTriangle}
           title="Entry is awaiting verification"
+          headingLevel="h1"
           description={`Record "${loadResult.lexemeId}" currently has status "${loadResult.lexemeStatus}" and is hidden from confirmed learner views until provenance and meanings are reviewed.`}
           action={
             <Link to="/vocabulary" className={getButtonClasses('outline', 'md')}>

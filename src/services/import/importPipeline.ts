@@ -135,10 +135,13 @@ export interface ImportBatchExecutionResult {
 }
 
 const PLACEHOLDER_MARKERS = ['replace', 'review required', 'placeholder', 'todo', 'tbd', 'unknown'];
+const PLACEHOLDER_PATTERN = new RegExp(
+  PLACEHOLDER_MARKERS.map((marker) => `\\b${marker.replace(/\s+/g, '\\s+')}\\b`).join('|'),
+  'i',
+);
 
 function isPlaceholderText(value: string): boolean {
-  const lower = value.trim().toLowerCase();
-  return PLACEHOLDER_MARKERS.some((marker) => lower.includes(marker));
+  return PLACEHOLDER_PATTERN.test(value.trim());
 }
 
 function isPlaceholderSource(source: SourceRecord): boolean {
@@ -147,6 +150,9 @@ function isPlaceholderSource(source: SourceRecord): boolean {
   }
   try {
     const parsedUrl = new URL(source.url);
+    if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+      return true;
+    }
     if (parsedUrl.hostname === 'example.org' || parsedUrl.hostname === 'example.com') {
       return true;
     }
@@ -238,6 +244,14 @@ export function runImportPipeline(
   const referencedSourceIds = new Set<string>();
 
   const seenLexemeIds = new Set<string>();
+  const seenChildIds = {
+    form: new Set<string>(),
+    reading: new Set<string>(),
+    sense: new Set<string>(),
+    levelAssignment: new Set<string>(),
+    textbookMapping: new Set<string>(),
+    example: new Set<string>(),
+  };
   const indexedByForm = new Map<string, IndexedEntry[]>();
 
   if (options.existingEntries) {
@@ -304,7 +318,9 @@ export function runImportPipeline(
       continue;
     }
 
-    // Register record-scoped sources before checking provenance.
+    // Stage record-scoped sources locally so rejected records cannot mutate batch sourceMap.
+    const recordSourceMap = new Map<string, SourceRecord>(sourceMap);
+    const stagedRecordSources: SourceRecord[] = [];
     for (const rawSource of record.sources) {
       const normalizedSource: SourceRecord = {
         ...rawSource,
@@ -315,10 +331,11 @@ export function runImportPipeline(
           ? normalizeToNfc(rawSource.transformationNotes).normalized
           : undefined,
       };
-      sourceMap.set(normalizedSource.id, normalizedSource);
+      recordSourceMap.set(normalizedSource.id, normalizedSource);
+      stagedRecordSources.push(normalizedSource);
     }
 
-    // Verify internal lexeme references & primaryFormId.
+    // Verify internal lexeme references, primaryFormId, and child entity ID uniqueness.
     const schemaIssues: string[] = [];
     const formIds = new Set(record.forms.map((form) => form.id));
     if (!formIds.has(record.lexeme.primaryFormId)) {
@@ -327,25 +344,31 @@ export function runImportPipeline(
       );
     }
 
-    const verifyChildLexemeId = (
+    const verifyChildEntities = (
       items: ReadonlyArray<{ id: string; lexemeId?: string }>,
-      label: string,
+      label: keyof typeof seenChildIds,
     ) => {
+      const localIds = new Set<string>();
       for (const item of items) {
         if (item.lexemeId && item.lexemeId !== lexemeId) {
           schemaIssues.push(
             `${label} "${item.id}" declares lexemeId "${item.lexemeId}" instead of "${lexemeId}".`,
           );
         }
+        if (localIds.has(item.id) || seenChildIds[label].has(item.id)) {
+          schemaIssues.push(`Duplicate ${label} id "${item.id}" within import batch.`);
+        } else {
+          localIds.add(item.id);
+        }
       }
     };
 
-    verifyChildLexemeId(record.forms, 'form');
-    verifyChildLexemeId(record.readings, 'reading');
-    verifyChildLexemeId(record.senses, 'sense');
-    verifyChildLexemeId(record.levelAssignments, 'levelAssignment');
-    verifyChildLexemeId(record.textbookMappings, 'textbookMapping');
-    verifyChildLexemeId(record.examples, 'example');
+    verifyChildEntities(record.forms, 'form');
+    verifyChildEntities(record.readings, 'reading');
+    verifyChildEntities(record.senses, 'sense');
+    verifyChildEntities(record.levelAssignments, 'levelAssignment');
+    verifyChildEntities(record.textbookMappings, 'textbookMapping');
+    verifyChildEntities(record.examples, 'example');
 
     if (schemaIssues.length > 0) {
       rejectedReports.push({
@@ -364,7 +387,7 @@ export function runImportPipeline(
     const recordSourceIds = new Set<string>();
 
     const checkSourceRef = (sourceId: string, fieldLabel: string) => {
-      const source = sourceMap.get(sourceId);
+      const source = recordSourceMap.get(sourceId);
       if (!source) {
         missingFields.push(`${fieldLabel}: unknown sourceId "${sourceId}"`);
         return;
@@ -413,7 +436,7 @@ export function runImportPipeline(
     }
 
     for (const mapping of record.textbookMappings) {
-      const verificationSource = sourceMap.get(mapping.verificationSourceId);
+      const verificationSource = recordSourceMap.get(mapping.verificationSourceId);
       if (!verificationSource) {
         missingFields.push(`textbookMappings[${mapping.id}].verificationSourceId`);
       } else if (isPlaceholderSource(verificationSource)) {
@@ -675,6 +698,15 @@ export function runImportPipeline(
     });
     indexedByForm.set(formKey, existingWithSameForm);
     seenLexemeIds.add(lexemeId);
+    for (const source of stagedRecordSources) {
+      sourceMap.set(source.id, source);
+    }
+    for (const form of normalizedForms) seenChildIds.form.add(form.id);
+    for (const reading of normalizedReadings) seenChildIds.reading.add(reading.id);
+    for (const sense of normalizedSenses) seenChildIds.sense.add(sense.id);
+    for (const assignment of normalizedAssignments) seenChildIds.levelAssignment.add(assignment.id);
+    for (const mapping of normalizedMappings) seenChildIds.textbookMapping.add(mapping.id);
+    for (const example of normalizedExamples) seenChildIds.example.add(example.id);
 
     lexemes.push(normalizedLexeme);
     forms.push(...normalizedForms);

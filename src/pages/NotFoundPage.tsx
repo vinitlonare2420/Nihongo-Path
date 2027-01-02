@@ -9,6 +9,7 @@ export function NotFoundPage() {
       <EmptyState
         icon={Compass}
         title="Page not found"
+        headingLevel="h1"
         description="That route does not exist in Nihongo Path. Return to the Home dashboard to continue studying."
         action={
           <Link to="/" className={getButtonClasses('primary', 'md')}>

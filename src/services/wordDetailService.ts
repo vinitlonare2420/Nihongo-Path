@@ -17,7 +17,11 @@ import type {
 
 const MS_PER_DAY = 86_400_000;
 const DEFAULT_KNOWN_INTERVAL_DAYS = 14;
-const PLACEHOLDER_MARKERS = ['replace', 'review required', 'placeholder', 'todo', 'tbd'];
+const PLACEHOLDER_MARKERS = ['replace', 'review required', 'placeholder', 'todo', 'tbd', 'unknown'];
+const PLACEHOLDER_PATTERN = new RegExp(
+  PLACEHOLDER_MARKERS.map((marker) => `\\b${marker.replace(/\s+/g, '\\s+')}\\b`).join('|'),
+  'i',
+);
 
 function isSafeHttpUrl(rawUrl: string): boolean {
   try {
@@ -29,8 +33,8 @@ function isSafeHttpUrl(rawUrl: string): boolean {
 }
 
 function isPlaceholderValue(value: string): boolean {
-  const lower = value.trim().toLowerCase();
-  return lower.length === 0 || PLACEHOLDER_MARKERS.some((marker) => lower.includes(marker));
+  const trimmed = value.trim();
+  return trimmed.length === 0 || PLACEHOLDER_PATTERN.test(trimmed);
 }
 
 export interface WordDetailSourceInfo extends SourceRecord {
@@ -156,29 +160,39 @@ export async function addLexemeToStudy(
   lexemeId: string,
   nowMs: number = Date.now(),
 ): Promise<ReviewState> {
-  const lexeme = await db.lexemes.get(lexemeId);
-  if (!lexeme || lexeme.status === 'unverified' || lexeme.status === 'rejected') {
+  if (typeof indexedDB === 'undefined') {
+    throw new Error('IndexedDB is unavailable in this environment.');
+  }
+  const trimmedId = lexemeId.trim();
+  if (!trimmedId) {
     throw new Error('Cannot add an unverified or missing vocabulary entry to study.');
   }
 
-  const existing = await getReviewState(db, lexemeId);
-  if (existing && (existing.status === 'learning' || existing.status === 'review')) {
-    return existing;
-  }
+  return db.transaction('rw', [db.lexemes, db.reviewStates], async () => {
+    const lexeme = await db.lexemes.get(trimmedId);
+    if (!lexeme || lexeme.status === 'unverified' || lexeme.status === 'rejected') {
+      throw new Error('Cannot add an unverified or missing vocabulary entry to study.');
+    }
 
-  const nextState: ReviewState = {
-    lexemeId,
-    status: 'learning',
-    dueAt: nowMs,
-    intervalDays: existing?.intervalDays ?? 0,
-    ease: existing?.ease ?? 2.5,
-    repetitions: existing?.repetitions ?? 0,
-    lapses: existing?.lapses ?? 0,
-    lastReviewedAt: existing?.lastReviewedAt,
-    lastRating: existing?.lastRating,
-  };
+    const existing = await getReviewState(db, lexeme.id);
+    if (existing && (existing.status === 'learning' || existing.status === 'review')) {
+      return existing;
+    }
 
-  return saveReviewState(db, nextState);
+    const nextState: ReviewState = {
+      lexemeId: lexeme.id,
+      status: 'learning',
+      dueAt: nowMs,
+      intervalDays: existing?.intervalDays ?? 0,
+      ease: existing?.ease ?? 2.5,
+      repetitions: existing?.repetitions ?? 0,
+      lapses: existing?.lapses ?? 0,
+      lastReviewedAt: existing?.lastReviewedAt,
+      lastRating: existing?.lastRating,
+    };
+
+    return saveReviewState(db, nextState);
+  });
 }
 
 export async function markLexemeKnown(
@@ -186,25 +200,35 @@ export async function markLexemeKnown(
   lexemeId: string,
   nowMs: number = Date.now(),
 ): Promise<ReviewState> {
-  const lexeme = await db.lexemes.get(lexemeId);
-  if (!lexeme || lexeme.status === 'unverified' || lexeme.status === 'rejected') {
+  if (typeof indexedDB === 'undefined') {
+    throw new Error('IndexedDB is unavailable in this environment.');
+  }
+  const trimmedId = lexemeId.trim();
+  if (!trimmedId) {
     throw new Error('Cannot mark an unverified or missing vocabulary entry as known.');
   }
 
-  const existing = await getReviewState(db, lexemeId);
-  const nextIntervalDays = Math.max(existing?.intervalDays ?? 0, DEFAULT_KNOWN_INTERVAL_DAYS);
+  return db.transaction('rw', [db.lexemes, db.reviewStates], async () => {
+    const lexeme = await db.lexemes.get(trimmedId);
+    if (!lexeme || lexeme.status === 'unverified' || lexeme.status === 'rejected') {
+      throw new Error('Cannot mark an unverified or missing vocabulary entry as known.');
+    }
 
-  const nextState: ReviewState = {
-    lexemeId,
-    status: 'known',
-    dueAt: nowMs + nextIntervalDays * MS_PER_DAY,
-    intervalDays: nextIntervalDays,
-    ease: existing?.ease ?? 2.5,
-    repetitions: existing?.repetitions ?? 0,
-    lapses: existing?.lapses ?? 0,
-    lastReviewedAt: nowMs,
-    lastRating: existing?.lastRating,
-  };
+    const existing = await getReviewState(db, lexeme.id);
+    const nextIntervalDays = Math.max(existing?.intervalDays ?? 0, DEFAULT_KNOWN_INTERVAL_DAYS);
 
-  return saveReviewState(db, nextState);
+    const nextState: ReviewState = {
+      lexemeId: lexeme.id,
+      status: 'known',
+      dueAt: nowMs + nextIntervalDays * MS_PER_DAY,
+      intervalDays: nextIntervalDays,
+      ease: existing?.ease ?? 2.5,
+      repetitions: existing?.repetitions ?? 0,
+      lapses: existing?.lapses ?? 0,
+      lastReviewedAt: nowMs,
+      lastRating: existing?.lastRating,
+    };
+
+    return saveReviewState(db, nextState);
+  });
 }
